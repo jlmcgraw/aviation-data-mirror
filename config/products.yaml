@@ -1,0 +1,223 @@
+products:
+  digital_products:
+    url: "https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/"
+    adapter: generic
+    cycle_days: null
+    mutable_urls: false
+
+  vfr:
+    url: "https://external-api.faa.gov/apra/vfr/sectional/chart"
+    adapter: apra
+    cycle_days: 56
+    next_available_days_before_effective: 20
+    mutable_urls: false
+    exclude_formats: ["pdf"]
+    exclude_name_patterns: ["Terminal Area Set", "terminal.zip", "Sectional.zip"]
+    apra_min_artifacts: 100
+    apra_fallback_url: "https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/vfr/"
+    apra_requests:
+      - path: "vfr/sectional/chart"
+        editions: ["current"]
+        params:
+          format: "tiff"
+      - path: "vfr/tac/chart"
+        editions: ["current"]
+        params:
+          format: "tiff"
+        matrix:
+          geoname:
+            - "Anchorage-Fairbanks"
+            - "Atlanta"
+            - "Baltimore-Washington"
+            - "Boston"
+            - "Charlotte"
+            - "Chicago"
+            - "Cincinnati"
+            - "Cleveland"
+            - "Dallas-Ft Worth"
+            - "Denver-Colorado Springs"
+            - "Detroit"
+            - "Houston"
+            - "Kansas City"
+            - "Las Vegas"
+            - "Los Angeles"
+            - "Memphis"
+            - "Miami"
+            - "Minneapolis-St Paul"
+            - "New Orleans"
+            - "New York"
+            - "Philadelphia"
+            - "Phoenix"
+            - "Pittsburgh"
+            - "Puerto Rico-VI"
+            - "St Louis"
+            - "Salt Lake City"
+            - "San Diego"
+            - "San Francisco"
+            - "Seattle"
+            - "Tampa-Orlando"
+      - path: "vfr/helicopter/chart"
+        editions: ["current"]
+        params:
+          format: "tiff"
+        matrix:
+          geoname:
+            - "Baltimore Washington Heli"
+            - "Boston Heli"
+            - "Chicago Heli"
+            - "Dallas Ft. Worth Heli"
+            - "Detroit Heli"
+            - "Houston Heli"
+            - "Los Angeles Heli"
+            - "New York Heli"
+            - "U.S Gulf Coast"
+      - path: "vfr/helicopter/gulf/chart"
+        editions: ["current"]
+        params:
+          format: "tiff"
+      - path: "vfr/grandcanyon/chart"
+        editions: ["current"]
+      - path: "vfr/wallplanning/chart"
+        editions: ["current"]
+        params:
+          format: "tiff"
+
+  ifr:
+    url: "https://external-api.faa.gov/apra/enroute/chart"
+    adapter: apra
+    cycle_days: 56
+    next_available_days_before_effective: 19
+    mutable_urls: false
+    exclude_formats: ["pdf"]
+    apra_requests:
+      - path: "enroute/chart"
+        editions: ["current"]
+        params:
+          format: "tiff"
+        matrix:
+          geoname: ["US", "Alaska", "Pacific", "Caribbean"]
+          seriesType: ["low", "high", "area"]
+      - path: "enroute/gom/chart"
+        editions: ["current"]
+        params:
+          format: "tiff"
+        matrix:
+          geoname: ["west", "central"]
+      - path: "ifr/oceanic/chart"
+        editions: ["current"]
+        params:
+          format: "tiff"
+        matrix:
+          geoname: ["NARC", "PORC", "WATRS"]
+      - path: "ifr/planning/chart"
+        editions: ["current"]
+        params:
+          format: "tiff"
+
+  dtpp:
+    url: "https://external-api.faa.gov/apra/dtpp/chart"
+    adapter: apra
+    cycle_days: 28
+    next_available_days_before_effective: 20
+    mutable_urls: false
+    apra_path: "dtpp/chart"
+    apra_editions: ["current"]
+    apra_params:
+      geoname: "US"
+    exclude_name_patterns:
+#      - "DDTPP[A-E]_*.zip"
+      - "AK*"
+      - "EC1*"
+      - "EC2*"
+      - "EC3*"
+      - "NC1*"
+      - "NC2*"
+      - "NC3*"
+      - "NE1*"
+      - "NE2*"
+      - "NE3*"
+      - "NE4*"
+      - "NW1*"
+      - "SC1*"
+      - "SC2*"
+      - "SC3*"
+      - "SC4*"
+      - "SC5*"
+      - "SE1*"
+      - "SE2*"
+      - "SE3*"
+      - "SE4*"
+      - "SW1*"
+      - "SW2*"
+      - "SW3*"
+      - "SW4*"
+
+  dcs:
+    url: "https://external-api.faa.gov/apra/supplement/chart"
+    adapter: apra
+    cycle_days: 56
+    next_available_days_before_effective: 20
+    mutable_urls: false
+    apra_requests:
+      - path: "supplement/chart"
+        editions: ["current"]
+        matrix:
+          volume:
+            - "NORTHWEST"
+            - "SOUTHWEST"
+            - "NORTH CENTRAL"
+            - "SOUTH CENTRAL"
+            - "EAST CENTRAL"
+            - "SOUTHEAST"
+            - "NORTHEAST"
+            - "PACIFIC"
+            - "ALASKA"
+
+  cifp:
+    url: "https://external-api.faa.gov/apra/cifp/chart"
+    adapter: apra
+    cycle_days: 28
+    mutable_urls: false
+    apra_path: "cifp/chart"
+    apra_editions: ["current"]
+
+  nasr:
+    url: "https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/"
+    adapter: nasr
+    cycle_days: 28
+    mutable_urls: false
+    nasr_editions: ["current"]
+
+  dof:
+    url: "https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/dof/"
+    adapter: faa_table
+    cycle_days: 56
+    mutable_urls: false
+
+  daily_dof:
+    url: "https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/dailydof/"
+    adapter: faa_table
+    cycle_days: 1
+    mutable_urls: true
+    include_formats: ["csv_zip"]
+
+  edai:
+    url: "https://adds-faa.opendata.arcgis.com/api/feed/dcat-us/1.1.json"
+    adapter: edai
+    cycle_days: null
+    mutable_urls: true
+    edai_base_url: "https://hub.arcgis.com/api/v3/datasets/"
+    edai_spatial_ref_id: 4326
+    edai_include_pending: false
+
+  construction_notices:
+    url: "https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/ObstConstrNotices/"
+    adapter: faa_table
+    cycle_days: 7
+    mutable_urls: false
+
+  mva_mia:
+    url: "https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/mva_mia/"
+    adapter: generic
+    cycle_days: null
+    mutable_urls: false

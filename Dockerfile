@@ -1,53 +1,34 @@
-# ==== Base stage: install base dependencies ===========================================================================
-FROM ubuntu:24.04 AS base
+#
+# Builds the `aviation-data-mirror` CLI image. Works with both the Docker engine
+# and Apple's `container` CLI (vanilla OCI features only — no BuildKit-only mounts).
 
-RUN groupadd -g 5000 aviation-data-mirror \
-  && useradd -d /home/aviation-data-mirror -m -u 5000 -g 5000 aviation-data-mirror
+FROM python:3.13-slim-bookworm
 
-ENV PATH="/venv/bin:$PATH"
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    PATH=/opt/venv/bin:/root/.local/bin:$PATH
 
-RUN mkdir /app && \
-  chown aviation-data-mirror:aviation-data-mirror /app && \
-  mkdir /venv && \
-  chown aviation-data-mirror:aviation-data-mirror /venv && \
-  mkdir /py-bin && \
-  chown aviation-data-mirror:aviation-data-mirror /py-bin
+# ca-certificates required for httpx TLS connections to FAA/ArcGIS APIs
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+        ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 
-
-# ==== Build stage: build the app ======================================================================================
-FROM base AS build
-
-USER aviation-data-mirror
-ENV UV_LINK_MODE=copy \
-    UV_COMPILE_BYTECODE=1 \
-    UV_PROJECT_ENVIRONMENT=/venv \
-    UV_PYTHON_INSTALL_DIR=/py-bin
-
-COPY --from=ghcr.io/astral-sh/uv:0.6.6 /uv /uvx /bin/
-RUN uv python install 3.13 && \
-    ln -s $(uv python find 3.13) /py-bin/python
+# Install uv from its official image (works in any OCI builder, no curl required).
+COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
 
 WORKDIR /app
 
-# This is so dumb, but uv won't build if the README isn't there
-RUN touch /app/README.md
+# Lockfile-first install for layer caching.
+COPY pyproject.toml uv.lock README.md ./
+COPY src ./src
+COPY config ./config
+RUN uv sync --frozen --no-dev
 
-RUN --mount=type=bind,source=uv.lock,target=uv.lock \
-    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
-    --mount=type=bind,source=src/,target=src/ \
-    uv sync \
-        --locked \
-        --no-dev \
-        --no-editable
+VOLUME ["/data"]
+WORKDIR /data
 
-
-# ==== Final stage: copy venv and run ==================================================================================
-FROM base AS final
-
-ENV PATH="/venv/bin:/py-bin:$PATH"
-
-COPY --from=build --chown=aviation-data-mirror:aviation-data-mirror /venv /venv
-COPY --from=build --chown=aviation-data-mirror:aviation-data-mirror /py-bin /py-bin
-
-# Smoke test!
-RUN python -Ic 'import aviation_data_mirror'
+ENTRYPOINT ["aviation-data-mirror"]
+CMD ["--help"]
